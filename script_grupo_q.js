@@ -14,7 +14,7 @@
  *   5. Sentinel-1 como apoyo y validación con puntos fotointerpretados.
  *
  * Clases del resultado: 0 = no afectado, 1 = afectado, 2 = sin dato.
- * Todo (polígonos y puntos incluidos) está dentro del script: no usa assets
+ * Todo (polígonos y puntos incluidos) está dentro del script: no hemos usado ni assets
  * propios ni Imports.
  *
 */
@@ -652,7 +652,7 @@ orbComunes.evaluate(function (lista, error) {
   Map.addLayer(dVV, {min: 0, max: 8, palette: ['ffffff', 'ffa500', 'ff0000']}, '7a. |ΔVV| (dB)', false);
   var cambioRadar = dVV.gt(CAIDA_DB).and(zonaAnalisis).and(aguaPerm.not()).rename('m');
   Map.addLayer(cambioRadar.selfMask(), {palette: ['ff00ff']}, '7b. Cambio radar |ΔVV| > ' + CAIDA_DB + ' dB', false);
-  print('7. ha con cambio radar (apoyo, no es el resultado principal):', ha(cambioRadar));
+  print('7. ha con cambio radar', ha(cambioRadar));
 });
 
 // ===== 8. RESULTADOS: SUPERFICIES =========================
@@ -669,7 +669,7 @@ print('8. ha SIN DATO costa / Petobo / Balaroa:',
   ha(clasif.eq(2).and(licPetobo).and(licuefaccion)),
   ha(clasif.eq(2).and(licBalaroa).and(licuefaccion)));
 
-// Efecto de la escala (limitación de la resolución en una franja estrecha)
+// Comparación de escalas
 [10, 20, 60].forEach(function (s) {
   print('8. ha costa a ' + s + ' m:', danoCosta.selfMask().multiply(HA).reduceRegion({
     reducer: ee.Reducer.sum(), geometry: aoi, scale: s, maxPixels: 1e10, tileScale: 4
@@ -776,18 +776,3 @@ panel.add(ui.Chart.feature.byFeature({features: haCobCosta, xProperty: 'nombre',
   .setChartType('ColumnChart')
   .setOptions({title: 'Costa: ha por cobertura previa', legend: {position: 'none'}, colors: ['f46d43']}));
 ui.root.insert(0, panel);
-
-// ===== 11. EXPORTACIONES (UTM 50S) ================================
-// Clasificación: 0 no afectado, 1 afectado, 2 sin dato, 255 fuera de la zona
-Export.image.toDrive({image: clasif.unmask(255).clip(aoi).toByte(),
-  description: 'palu_clasificacion', folder: 'APAIT', region: aoi, scale: ESCALA,
-  crs: CRS, maxPixels: 1e10, formatOptions: {noData: 255}});
-Export.image.toDrive({image: dNDVI.toFloat(), description: 'palu_dNDVI',
-  folder: 'APAIT', region: aoi, scale: ESCALA, crs: CRS, maxPixels: 1e10});
-Export.image.toDrive({image: post.visualize(visRGB), description: 'palu_post_rgb',
-  folder: 'APAIT', region: aoi, scale: ESCALA, crs: CRS, maxPixels: 1e10});
-Export.table.toDrive({collection: porCelda, description: 'palu_ha_por_celda',
-  folder: 'APAIT', fileFormat: 'CSV', selectors: ['system:index', 'sum']});
-Export.table.toDrive({collection: haCobCosta, description: 'palu_ha_cobertura_costa',
-  folder: 'APAIT', fileFormat: 'CSV', selectors: ['nombre', 'ha']});
-print('11. Exportaciones preparadas: pestaña Tasks, pulsad Run en cada una.');
