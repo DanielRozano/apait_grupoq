@@ -776,3 +776,18 @@ panel.add(ui.Chart.feature.byFeature({features: haCobCosta, xProperty: 'nombre',
   .setChartType('ColumnChart')
   .setOptions({title: 'Costa: ha por cobertura previa', legend: {position: 'none'}, colors: ['f46d43']}));
 ui.root.insert(0, panel);
+
+// ===== 11. EXPORTACIONES (UTM 50S) ================================
+// Clasificación: 0 no afectado, 1 afectado, 2 sin dato, 255 fuera de la zona
+Export.image.toDrive({image: clasif.unmask(255).clip(aoi).toByte(),
+  description: 'palu_clasificacion', folder: 'APAIT', region: aoi, scale: ESCALA,
+  crs: CRS, maxPixels: 1e10, formatOptions: {noData: 255}});
+Export.image.toDrive({image: dNDVI.toFloat(), description: 'palu_dNDVI',
+  folder: 'APAIT', region: aoi, scale: ESCALA, crs: CRS, maxPixels: 1e10});
+Export.image.toDrive({image: post.visualize(visRGB), description: 'palu_post_rgb',
+  folder: 'APAIT', region: aoi, scale: ESCALA, crs: CRS, maxPixels: 1e10});
+Export.table.toDrive({collection: porCelda, description: 'palu_ha_por_celda',
+  folder: 'APAIT', fileFormat: 'CSV', selectors: ['system:index', 'sum']});
+Export.table.toDrive({collection: haCobCosta, description: 'palu_ha_cobertura_costa',
+  folder: 'APAIT', fileFormat: 'CSV', selectors: ['nombre', 'ha']});
+print('11. Exportaciones preparadas: pestaña Tasks, pulsad Run en cada una.');
