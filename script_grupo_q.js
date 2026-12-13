@@ -28,7 +28,7 @@ var POST = ['2018-09-29', '2018-11-01'];   // después del evendo
 var ESCALA = 10;                           // metros (dNDVI y brillo a 10 m)
 var CRS = 'EPSG:32750';                    // UTM 50S
 
-// Parámetros del método (entre paréntesis, rango razonable para probar)
+// Parámetros
 var CS_UMBRAL    = 0.60;   // Cloud Score+
 var DIST_COSTA   = 500;    // metrs tierra adentro desde la costa PRE
 var ELEV_MAX     = 15;     // metros
@@ -622,8 +622,7 @@ print('7. Fechas de las pasadas S1:', pasadas.aggregate_array('system:time_start
 print('7. Órbita relativa:', pasadas.aggregate_array('relativeOrbitNumber_start'));
 
 // Se busca una órbita relativa con pasadas en PRE y en POST (si no, una de las
-// dos imágenes queda vacía y da error). Se puede forzar con ORBITA_MANUAL.
-var ORBITA_MANUAL = null;
+// dos imágenes queda vacía y da error)
 var orbPre  = s1.filterDate(PRE[0], PRE[1])
   .aggregate_array('relativeOrbitNumber_start').distinct();
 var orbPost = s1.filterDate(POST[0], POST[1])
@@ -633,11 +632,10 @@ print('7. Órbitas comunes PRE/POST:', orbComunes);
 
 orbComunes.evaluate(function (lista, error) {
   if (error || !lista || lista.length === 0) {
-    print('7. AVISO: no hay ninguna órbita con pasadas en PRE y POST. ' +
-      'Hay que ampliar PRE o POST para el radar.');
+    print('7. AVISO: no hay ninguna órbita con pasadas en PRE y POST.');
     return;
   }
-  var orbita = (ORBITA_MANUAL !== null) ? ORBITA_MANUAL : lista[0];
+  var orbita = lista[0];
   var s1Orb = s1.filter(ee.Filter.eq('relativeOrbitNumber_start', orbita));
   var s1Pre = s1Orb.filterDate(PRE[0], PRE[1]);
   var primeraPost = ee.Image(s1Orb.filterDate(POST[0], POST[1])
@@ -670,7 +668,6 @@ print('8. ha SIN DATO costa / Petobo / Balaroa:',
   ha(clasif.eq(2).and(costera)),
   ha(clasif.eq(2).and(licPetobo).and(licuefaccion)),
   ha(clasif.eq(2).and(licBalaroa).and(licuefaccion)));
-print('8. (Costa y licuefacción son zonas separadas: no sumar sin explicarlo.)');
 
 // Efecto de la escala (limitación de la resolución en una franja estrecha)
 [10, 20, 60].forEach(function (s) {
