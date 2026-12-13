@@ -560,7 +560,7 @@ var umbralOtsuNDVI   = otsuZona(dNDVI, 'dNDVI');
 var umbralOtsuBrillo = otsuZona(dBrillo, 'dBRILLO');
 print('5. Umbral Otsu dNDVI (zona restringida):', umbralOtsuNDVI);
 print('5. Umbral Otsu dBrillo (zona restringida):', umbralOtsuBrillo);
-print('5. Umbral bibliografía dNDVI (valor de prueba, falta cita):', UMBRAL_BIBLIO);
+print('5. Umbral bibliografía dNDVI:', UMBRAL_BIBLIO);
 
 var danoBiblio = dNDVI.gt(UMBRAL_BIBLIO).and(validoAmbos).and(zonaAnalisis).rename('m');
 var danoOtsu   = dNDVI.gt(umbralOtsuNDVI).and(validoAmbos).and(zonaAnalisis).rename('m');
@@ -572,7 +572,7 @@ Map.addLayer(danoBrillo.selfMask(), {palette: ['8000ff']}, '5a. Daño dBrillo (O
 // 1 = solo bibliografía, 2 = solo Otsu, 3 = ambos
 Map.addLayer(danoBiblio.add(danoOtsu.multiply(2)).selfMask(), {min: 1, max: 3,
   palette: ['ffd700', '00bfff', 'b22222']},
-  '5b. Comparación dNDVI (amarillo: solo biblio · azul: solo Otsu · rojo: ambos)', false);
+  '5b. Comparación dNDVI (amarillo: solo biblio / azul: solo Otsu / rojo: ambos)', false);
 
 var UMBRAL = ee.Number(ELEGIDO === 'biblio' ? UMBRAL_BIBLIO : umbralOtsuNDVI);
 print('5. Umbral dNDVI ELEGIDO (' + ELEGIDO + '):', UMBRAL);
@@ -585,7 +585,7 @@ print('5. ha sin limpiar detectadas solo por dNDVI:', ha(origen.eq(1)));
 print('5. ha sin limpiar añadidas por el brillo en construido:', ha(origen.eq(2)));
 print('5. ha sin limpiar detectadas por los dos:', ha(origen.eq(3)));
 Map.addLayer(origen.selfMask(), {min: 1, max: 3, palette: ['1a9850', '8000ff', 'b22222']},
-  '5c. Origen (verde: solo dNDVI · morado: solo brillo · rojo: ambos)', false);
+  '5c. Origen (verde: solo dNDVI / morado: solo brillo / rojo: ambos)', false);
 
 // ===== 6. LIMPIEZA MORFOLÓGICA ========
 var bruta = cambioNDVI.or(cambioBrillo).and(validoAmbos).and(zonaAnalisis)
